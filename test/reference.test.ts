@@ -82,7 +82,7 @@ describe('reference corpus: flood fill', () => {
         for (const step of run.steps as FillStep[]) {
           if (step.fresh) grid = new FillGrid(run.w, run.h, kit as Kit);
           if (step.undo) drawing = drawing.slice(0, -step.undo);
-          const loops = grid.fill(drawing, step.x, step.y, step.c, step.keepLines ?? true);
+          const loops = grid.fill(drawing, step.x, step.y, step.c, { keepLines: step.keepLines ?? true });
           expect(loops).toEqual(step.loops);
           if (loops) drawing = [...drawing, { k: 'fill', c: step.c, loops }];
         }

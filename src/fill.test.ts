@@ -18,7 +18,7 @@ describe('filling', () => {
   /** A grid showing every fill whole, as it is drawn: one that doesn't keep lines. */
   const drawn = (ops: readonly DoodleOp[]) => {
     const g = grid();
-    g.fill([], 0, 0, PAPER, false);
+    g.fill([], 0, 0, PAPER, { keepLines: false });
     g.sync(ops);
     return g;
   };
@@ -26,7 +26,7 @@ describe('filling', () => {
   it('colours inside a shape as far as its lines, and a little under them', () => {
     const g = grid();
     const ops = [square(20, 80)];
-    const loops = g.fill(ops, 50, 50, BLUE, false)!;
+    const loops = g.fill(ops, 50, 50, BLUE, { keepLines: false })!;
     expect(loops).toHaveLength(1);
     g.sync([...ops, { k: 'fill', c: BLUE, loops }]);
     expect(g.at(50, 50)).toBe(BLUE);

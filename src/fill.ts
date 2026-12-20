@@ -48,6 +48,18 @@ const cores = new WeakMap<readonly (readonly number[])[], Runs>();
 /** An area, row by row: each row's runs of cells as start, end (past the last), start, end, ..., in order. */
 export type Runs = number[][];
 
+/** Options for one fill. */
+export interface FillOptions {
+  /**
+   * Keep lines from being eaten by fills (default `true`): the area grows only
+   * one cell under the lines around it, and the grid paints each fill without
+   * what it grew, so repeated fills never creep further into a line. `false`
+   * grows two cells for full cover under soft edges.
+   */
+  keepLines?: boolean;
+}
+
+/** Options for a fill grid. */
 export interface FillGridOptions {
   /** Colours this close by `rgbDistance` (0 to 765) count as one area. Default: `FILL_TOLERANCE`. */
   tolerance?: number;
@@ -55,8 +67,8 @@ export interface FillGridOptions {
 
 /** The colours of a drawing on a grid of half px, for flood fill. */
 export class FillGrid {
-  readonly cols: number;
-  readonly rows: number;
+  private readonly cols: number;
+  private readonly rows: number;
   /** Each cell's colour: 0 for the paper (or bare surface), else its index in `colours` plus one. */
   private readonly cells: Uint8Array;
   private readonly colours: string[] = [];
@@ -69,7 +81,10 @@ export class FillGrid {
   private keep = true;
   private readonly tolerance: number;
 
-  /** A grid for a pad `w` × `h` px, drawn on with `kit`. */
+  /**
+   * A grid for a pad `w` × `h` px (`w` and `h` are kept on it), drawn on with
+   * `kit`. Throws a `RangeError` for a negative tolerance.
+   */
   constructor(readonly w: number, readonly h: number, private readonly kit: Kit = DEFAULT_KIT, options: FillGridOptions = {}) {
     this.tolerance = options.tolerance ?? FILL_TOLERANCE;
     if (!(this.tolerance >= 0)) throw new RangeError('tolerance must be 0 or more');
@@ -99,9 +114,10 @@ export class FillGrid {
    * outline what it coloured, in px, or null when nothing would change. Add
    * `{ k: 'fill', c, loops }` to the drawing to keep it. With `keepLines` (the
    * default) it grows less under the lines, and never further into them than
-   * one fill does.
+   * one fill does. Switching `keepLines` between calls repaints the grid.
    */
-  fill(ops: readonly DoodleOp[], x: number, y: number, c: string, keepLines = true): number[][] | null {
+  fill(ops: readonly DoodleOp[], x: number, y: number, c: string, options: FillOptions = {}): number[][] | null {
+    const keepLines = options.keepLines ?? true;
     if (keepLines !== this.keep) {
       this.keep = keepLines;
       this.cells.fill(0);

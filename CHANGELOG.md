@@ -6,6 +6,7 @@ The API is frozen: every export is final, documented and typed without `any`. Pa
 
 ### Breaking changes from 0.1
 
+- Needs Node 20 or later (Node 18 is past its end of life). Tested on Node 20, 22 and 24.
 - `FillGrid.fill` takes options instead of a boolean: `grid.fill(ops, x, y, c, { keepLines: false })`. The grid's `cols` and `rows` are private.
 - `ReplayPlan` has only `ops`, `start`, `end` and `total`, all read-only. Its working parts (`along`, `cut`, `mid`) are private.
 - No longer exported: `clamp01`, `tenth`, `GRID`, `growRuns`, `mergeRuns`, `outline`, `shrinkRuns`, `simplifyLoop`, `smoothLoop`, the `Runs` type, `DEFAULT_SIZES`, `DEFAULT_ERASER` and `DEFAULT_PAPER`.

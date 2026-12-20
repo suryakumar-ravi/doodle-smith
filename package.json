@@ -1,20 +1,38 @@
 {
   "name": "doodle-smith",
   "version": "0.1.0",
-  "description": "A drawing engine in plain TypeScript: strokes, eraser, flood fill traced to vector outlines, undo and redo, a compact text format and timed replay. Steps in, SVG paths out, no dependencies.",
+  "description": "Drawing pad engine for React Native and the web: freehand pen strokes, eraser, paint-bucket flood fill traced to vector SVG paths, undo/redo, a compact text format to save or send sketches, and stroke-by-stroke replay. Zero dependencies, TypeScript, runs on Hermes.",
   "keywords": [
     "drawing",
-    "doodle",
+    "drawing-pad",
     "sketch",
+    "sketchpad",
+    "doodle",
+    "signature-pad",
+    "freehand",
+    "stroke",
     "flood-fill",
+    "paint-bucket",
     "vector",
     "svg",
-    "paint",
-    "undo",
+    "svg-path",
+    "undo-redo",
     "replay",
-    "react-native"
+    "canvas",
+    "react-native",
+    "expo",
+    "hermes",
+    "typescript"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suryakumar-ravi/doodle-smith.git"
+  },
+  "homepage": "https://github.com/suryakumar-ravi/doodle-smith#readme",
+  "bugs": {
+    "url": "https://github.com/suryakumar-ravi/doodle-smith/issues"
+  },
   "author": "Surya",
   "type": "module",
   "main": "./dist/cjs/index.js",

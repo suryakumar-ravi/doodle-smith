@@ -1,3 +1,4 @@
+/** Options for `imageSize`. */
 export interface ImageSizeOptions {
   /** Pixels per px of the pad. Default 3. */
   scale?: number;

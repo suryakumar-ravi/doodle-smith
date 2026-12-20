@@ -4,9 +4,12 @@
  * other, so it can be undone; a new step drops what could be redone.
  */
 export interface Steps<T> {
-  now: T;
-  past: T[];
-  future: T[];
+  /** What it is now. */
+  readonly now: T;
+  /** What it was before each step, oldest first. */
+  readonly past: readonly T[];
+  /** What was undone, the most recently undone last. */
+  readonly future: readonly T[];
 }
 
 /** A history with nothing to undo or redo. */
@@ -24,7 +27,7 @@ export const redoStep = <T>(s: Steps<T>): Steps<T> =>
   s.future.length ? { now: s.future[s.future.length - 1], past: [...s.past, s.now], future: s.future.slice(0, -1) } : s;
 
 /** Whether there is anything to undo. */
-export const canUndo = <T>(s: Steps<T>) => s.past.length > 0;
+export const canUndo = <T>(s: Steps<T>): boolean => s.past.length > 0;
 
 /** Whether there is anything to redo. */
-export const canRedo = <T>(s: Steps<T>) => s.future.length > 0;
+export const canRedo = <T>(s: Steps<T>): boolean => s.future.length > 0;

@@ -28,6 +28,59 @@ describe('doodle-smith', () => {
     expect(() => ds.makeKit({ sizes: [0] })).toThrow(RangeError);
     expect(() => ds.makeKit({ eraser: 0 })).toThrow(RangeError);
     expect(() => ds.makeKit({ paper: 'white' })).toThrow(RangeError);
-    expect(ds.strokeLook({ k: 'erase', s: 1, pts: [] })).toEqual({ colour: ds.DEFAULT_PAPER, width: ds.DEFAULT_SIZES[1] * ds.DEFAULT_ERASER });
+    expect(ds.strokeLook({ k: 'erase', s: 1, pts: [] })).toEqual({ colour: '#FFFFFF', width: 12 });
+  });
+
+  it('exports exactly the public API', () => {
+    expect(Object.keys(ds).sort()).toEqual([
+      'DEFAULT_KIT',
+      'DEFAULT_MAX_CHARS',
+      'DEFAULT_PALETTE',
+      'FILL_TOLERANCE',
+      'FORMAT_VERSION',
+      'FillGrid',
+      'HEX',
+      'MARGIN',
+      'MAX_SIDE',
+      'REPLAY_DEFAULTS',
+      'canRedo',
+      'canUndo',
+      'clampToPad',
+      'createCodec',
+      'fillPath',
+      'freshSteps',
+      'hexOf',
+      'hsvOf',
+      'imageSize',
+      'isHex',
+      'isSide',
+      'makeKit',
+      'nearest',
+      'opChars',
+      'packDoodle',
+      'packOps',
+      'redoStep',
+      'replayAt',
+      'replayPlan',
+      'replayTime',
+      'rgbDistance',
+      'rgbOf',
+      'stepTo',
+      'strokeLine',
+      'strokeLook',
+      'strokePath',
+      'toSvg',
+      'undoStep',
+      'unpackDoodle',
+      'unpackOps',
+    ]);
+  });
+
+  it('keeps the shared defaults from being changed', () => {
+    expect(Object.isFrozen(ds.DEFAULT_KIT)).toBe(true);
+    expect(Object.isFrozen(ds.DEFAULT_KIT.sizes)).toBe(true);
+    expect(Object.isFrozen(ds.DEFAULT_PALETTE)).toBe(true);
+    expect(Object.isFrozen(ds.REPLAY_DEFAULTS)).toBe(true);
+    expect(Object.isFrozen(ds.createCodec().palette)).toBe(true);
   });
 });

@@ -1,10 +1,7 @@
-export { clamp01, HEX, hexOf, hsvOf, isHex, nearest, rgbDistance, rgbOf, type Hsv } from './colour.js';
+export { HEX, hexOf, hsvOf, isHex, nearest, rgbDistance, rgbOf, type Hsv } from './colour.js';
 export {
-  DEFAULT_ERASER,
   DEFAULT_KIT,
   DEFAULT_PALETTE,
-  DEFAULT_PAPER,
-  DEFAULT_SIZES,
   makeKit,
   strokeLook,
   type Doodle,
@@ -13,7 +10,7 @@ export {
   type Kit,
   type StrokeOp,
 } from './kit.js';
-export { fillPath, strokeLine, strokePath, tenth } from './path.js';
+export { fillPath, strokeLine, strokePath } from './path.js';
 export {
   clampToPad,
   createCodec,
@@ -27,19 +24,7 @@ export {
   type PackedDoodle,
   type PackedSteps,
 } from './format.js';
-export {
-  FILL_TOLERANCE,
-  FillGrid,
-  GRID,
-  growRuns,
-  mergeRuns,
-  outline,
-  shrinkRuns,
-  simplifyLoop,
-  smoothLoop,
-  type FillGridOptions,
-  type Runs,
-} from './fill.js';
+export { FILL_TOLERANCE, FillGrid, type FillGridOptions, type FillOptions } from './fill.js';
 export { canRedo, canUndo, freshSteps, redoStep, stepTo, undoStep, type Steps } from './history.js';
 export { imageSize, type ImageSizeOptions } from './image.js';
 export {

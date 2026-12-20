@@ -1,5 +1,5 @@
 import { HEX, nearest } from './colour.js';
-import { DEFAULT_PALETTE, DEFAULT_SIZES, type Doodle, type DoodleOp } from './kit.js';
+import { DEFAULT_KIT, DEFAULT_PALETTE, type Doodle, type DoodleOp } from './kit.js';
 
 /*
  * The compact text format, version 1. FORMAT.md describes it in full.
@@ -41,17 +41,23 @@ const HEX_STEP = /^(0|[1-9]\d{0,4}):([0-9A-F]{6})$/;
 
 /** Steps, packed: `ink`, and `hex` when any step is in a colour outside the palette. */
 export interface PackedSteps {
+  /** The steps, separated by spaces. Empty for no steps. */
   ink: string;
+  /** The exact colours of steps outside the palette, as '<step index>:<six hex digits>', separated by spaces. */
   hex?: string;
 }
 
 /** A whole drawing, packed: the format version, the pad's size and its steps. */
 export interface PackedDoodle extends PackedSteps {
+  /** The format version, `FORMAT_VERSION`. Readers treat a missing `v` as 1. */
   v: 1;
+  /** The pad's width in px. */
   w: number;
+  /** The pad's height in px. */
   h: number;
 }
 
+/** Options for `createCodec`. Both sides of a stored or sent drawing must use the same ones. */
 export interface CodecOptions {
   /** Up to ten colours stored as one digit each. Both sides must use the same palette. Default: `DEFAULT_PALETTE`. */
   palette?: readonly string[];
@@ -61,18 +67,21 @@ export interface CodecOptions {
   maxChars?: number;
 }
 
+/** Packs and unpacks drawings for one palette and number of sizes. Made by `createCodec`. */
 export interface Codec {
+  /** The palette, in digit order. */
   readonly palette: readonly string[];
+  /** How many pen sizes a step's `s` may index. */
   readonly sizeCount: number;
   /** One step as text. */
   packOp(op: DoodleOp): string;
   /** How many characters a step adds to `ink` and `hex` together, at most, separators included. */
   opChars(op: DoodleOp): number;
-  /** Steps as text. */
+  /** Steps as text. Throws a `RangeError` for a step with a size out of range or a colour not like #1A2B3C. */
   packOps(ops: readonly DoodleOp[]): PackedSteps;
-  /** Steps from text, or null when the text isn't valid steps. Strict: safe on untrusted input. */
+  /** Steps from text, or null when the text isn't valid steps. An empty `ink` is no steps. Strict: safe on untrusted input. */
   unpackOps(ink: string, hex?: string): DoodleOp[] | null;
-  /** A drawing as a plain object, ready for JSON. */
+  /** A drawing as a plain object, ready for JSON. Throws a `RangeError` as `packOps` does, or for sides that aren't whole px from 1 to `MAX_SIDE`. */
   packDoodle(doodle: Doodle): PackedDoodle;
   /** A drawing from a packed object (from JSON, say), or null when it isn't a valid one. */
   unpackDoodle(value: unknown): Doodle | null;
@@ -82,7 +91,7 @@ export interface Codec {
 export const isSide = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0 && n <= MAX_SIDE;
 
 /** Keeps a coordinate where the format can store it: from MARGIN px before the pad to MARGIN px past a side of `side` px. */
-export const clampToPad = (n: number, side: number) => Math.min(side + MARGIN, Math.max(-MARGIN, n));
+export const clampToPad = (n: number, side: number): number => Math.min(side + MARGIN, Math.max(-MARGIN, n));
 
 const two = (n: number) => {
   const v = Math.max(0, Math.min(MAX, Math.round((n + MARGIN) * 2)));
@@ -113,10 +122,10 @@ function unpackPoints(s: string): number[] | null {
   return out;
 }
 
-/** Makes a codec for a palette and number of sizes. */
+/** Makes a codec for a palette and number of sizes. Throws a `RangeError` for bad options. */
 export function createCodec(options: CodecOptions = {}): Codec {
-  const palette = [...(options.palette ?? DEFAULT_PALETTE)];
-  const sizeCount = options.sizeCount ?? DEFAULT_SIZES.length;
+  const palette: readonly string[] = Object.freeze([...(options.palette ?? DEFAULT_PALETTE)]);
+  const sizeCount = options.sizeCount ?? DEFAULT_KIT.sizes.length;
   const maxChars = options.maxChars ?? DEFAULT_MAX_CHARS;
   if (palette.length < 1 || palette.length > 10) throw new RangeError('a palette holds 1 to 10 colours');
   if (palette.some((c) => !HEX.test(c))) throw new RangeError('palette colours must look like #1A2B3C');

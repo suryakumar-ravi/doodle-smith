@@ -1,11 +1,13 @@
 import { DEFAULT_KIT, strokeLook, type Doodle, type Kit } from './kit.js';
 import { fillPath, strokePath } from './path.js';
 
+/** Options for `toSvg`. */
 export interface SvgOptions {
   /** The kit the drawing was made with. Default: `DEFAULT_KIT`. */
   kit?: Kit;
-  /** Output width and height in CSS px. Default: the pad's size. */
+  /** Output width in CSS px. Default: the pad's width. */
   width?: number;
+  /** Output height in CSS px. Default: the pad's height. */
   height?: number;
   /** Prefix for mask ids, so several drawings can share one page. Default `ds`. */
   idPrefix?: string;

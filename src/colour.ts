@@ -11,8 +11,11 @@ export const isHex = (v: unknown): v is string => typeof v === 'string' && HEX.t
 
 /** Hue in degrees, from 0 up to 360; saturation and value from 0 to 1. */
 export interface Hsv {
+  /** Hue in degrees, 0 up to 360. */
   h: number;
+  /** Saturation, 0 to 1. */
   s: number;
+  /** Value, 0 to 1. */
   v: number;
 }
 

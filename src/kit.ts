@@ -23,8 +23,11 @@ export type FillOp = Extract<DoodleOp, { k: 'fill' }>;
 
 /** A drawing: the pad's size when it was drawn, in px, and its steps in order. */
 export interface Doodle {
+  /** The pad's width in px. */
   w: number;
+  /** The pad's height in px. */
   h: number;
+  /** The steps, oldest first. */
   ops: DoodleOp[];
 }
 
@@ -38,27 +41,20 @@ export interface Doodle {
  *   clears ink away to show it, and a fill treats bare places as their own area.
  */
 export interface Kit {
-  sizes: readonly number[];
-  eraser: number;
-  paper: string | null;
+  readonly sizes: readonly number[];
+  readonly eraser: number;
+  readonly paper: string | null;
 }
 
-/** Default pen widths in px. */
-export const DEFAULT_SIZES: readonly number[] = [3, 6, 12, 24];
-/** Default eraser width, as a multiple of the pen's. */
-export const DEFAULT_ERASER = 2;
-/** Default paper: white. */
-export const DEFAULT_PAPER = '#FFFFFF';
-
-/** The default kit. */
-export const DEFAULT_KIT: Kit = { sizes: DEFAULT_SIZES, eraser: DEFAULT_ERASER, paper: DEFAULT_PAPER };
+/** The default kit: pen widths 3, 6, 12 and 24 px, an eraser twice as wide, and white paper. */
+export const DEFAULT_KIT: Kit = Object.freeze({ sizes: Object.freeze([3, 6, 12, 24]), eraser: 2, paper: '#FFFFFF' });
 
 /**
  * The default palette: black, white, grey, red, orange, yellow, green, blue,
  * purple and brown. Any other colour can be drawn with too; the palette is what
  * the text format stores most compactly (see `createCodec`).
  */
-export const DEFAULT_PALETTE: readonly string[] = [
+export const DEFAULT_PALETTE: readonly string[] = Object.freeze([
   '#000000',
   '#FFFFFF',
   '#9E9E9E',
@@ -69,9 +65,9 @@ export const DEFAULT_PALETTE: readonly string[] = [
   '#1E88E5',
   '#8E24AA',
   '#6D4C41',
-];
+]);
 
-/** Makes a kit from the defaults and the fields given, and checks it. */
+/** Makes a kit from the defaults and the fields given, and checks it. Throws a `RangeError` for a bad one. */
 export function makeKit(kit: Partial<Kit> = {}): Kit {
   const out: Kit = { ...DEFAULT_KIT, ...kit };
   if (!out.sizes.length || out.sizes.some((s) => !(s > 0))) throw new RangeError('kit sizes must be positive widths');

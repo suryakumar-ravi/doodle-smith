@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-20)
 
 The API is frozen: every export is final, documented and typed without `any`. Packed text, stroke and fill paths, fill outlines and replay frames are unchanged from 0.1 and pinned by a reference corpus in the tests.
 

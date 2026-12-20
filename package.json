@@ -1,6 +1,6 @@
 {
   "name": "doodle-smith",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Drawing pad engine for React Native and the web: freehand pen strokes, eraser, paint-bucket flood fill traced to vector SVG paths, undo/redo, a compact text format to save or send sketches, and stroke-by-stroke replay. Zero dependencies, TypeScript, runs on Hermes.",
   "keywords": [
     "drawing",

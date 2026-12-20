@@ -17,6 +17,15 @@ describe('replay', () => {
     expect(plan.total).toBeCloseTo(240 / speed + fillMs + 2 * gapMs);
   });
 
+  it('plays nothing at any time for no steps, and starts from nothing before the start', () => {
+    const empty = replayPlan([]);
+    expect(empty.total).toBe(0);
+    for (const t of [-5, 0, 10, Number.NaN]) expect(replayAt(empty, t)).toEqual({ done: 0 });
+    const plan = replayPlan([pen([0, 0, 80, 0])]);
+    expect(replayAt(plan, -5)).toEqual({ done: 0 });
+    expect(replayAt(plan, Number.NaN)).toEqual({ done: 0 });
+  });
+
   it('gives a dot time to show', () => {
     const plan = replayPlan([pen([5, 5])]);
     expect(plan.total).toBe(strokeMinMs);

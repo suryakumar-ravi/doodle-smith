@@ -92,7 +92,8 @@ export interface ReplayFrame {
 /** The frame `t` ms into a replay. */
 export function replayAt(plan: ReplayPlan, t: number): ReplayFrame {
   const n = plan.ops.length;
-  if (t >= plan.total) return { done: n };
+  if (t >= plan.total || n === 0) return { done: n };
+  if (Number.isNaN(t)) return { done: 0 };
   // The first step that hasn't ended.
   let lo = 0;
   let hi = n - 1;

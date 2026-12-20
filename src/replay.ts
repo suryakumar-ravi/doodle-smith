@@ -9,6 +9,7 @@ import { strokePath, tenth } from './path.js';
  * runs again, and only the stroke being drawn gets a new path.
  */
 
+/** How a replay is paced. Every field is optional; see `REPLAY_DEFAULTS`. */
 export interface ReplayOptions {
   /** How fast a stroke is traced, in px of the pad a ms. Default 0.8. */
   speed?: number;
@@ -23,27 +24,51 @@ export interface ReplayOptions {
 }
 
 /** The default pacing. */
-export const REPLAY_DEFAULTS: Readonly<Required<ReplayOptions>> = {
+export const REPLAY_DEFAULTS: Readonly<Required<ReplayOptions>> = Object.freeze({
   speed: 0.8,
   strokeMinMs: 90,
   fillMs: 260,
   gapMs: 50,
   maxMs: 7000,
-};
+});
 
+/**
+ * When each step of a replay plays. Make one with `replayPlan` and read frames
+ * from it with `replayAt`; it keeps what frames need, worked out once.
+ */
 export interface ReplayPlan {
-  ops: readonly DoodleOp[];
-  /** When each step starts and ends, in ms from the start. */
-  start: number[];
-  end: number[];
+  /** The steps being played. */
+  readonly ops: readonly DoodleOp[];
+  /** When each step starts, in ms from the start of the replay. */
+  readonly start: readonly number[];
+  /** When each step ends, in ms from the start of the replay. */
+  readonly end: readonly number[];
   /** How long the whole replay takes, in ms. */
-  total: number;
+  readonly total: number;
+}
+
+/** What frames of a plan need, kept beside it. */
+interface Inner {
   /** For each stroke, how far along it each point is, in px; null for a fill. */
   along: (number[] | null)[];
   /** Strokes' paths, made when first cut short, with where each curve ends in them. */
   cut: ({ d: string; ends: number[] } | undefined)[];
   /** Fills' middles, for growing them in from there. */
   mid: ({ x: number; y: number } | undefined)[];
+}
+
+const inners = new WeakMap<ReplayPlan, Inner>();
+
+const alongAll = (ops: readonly DoodleOp[]) => ops.map((op) => (op.k === 'fill' ? null : alongOf(op.pts)));
+
+/** A plan's inner parts, made afresh for a plan put together by hand. */
+function innerOf(plan: ReplayPlan): Inner {
+  let inner = inners.get(plan);
+  if (!inner) {
+    inner = { along: alongAll(plan.ops), cut: [], mid: [] };
+    inners.set(plan, inner);
+  }
+  return inner;
 }
 
 function alongOf(p: readonly number[]): number[] {
@@ -58,7 +83,7 @@ export function replayPlan(ops: readonly DoodleOp[], options: ReplayOptions = {}
   if (!(o.speed > 0) || !(o.maxMs > 0) || o.strokeMinMs < 0 || o.fillMs < 0 || o.gapMs < 0) {
     throw new RangeError('replay speed and maxMs must be positive, and times not negative');
   }
-  const along = ops.map((op) => (op.k === 'fill' ? null : alongOf(op.pts)));
+  const along = alongAll(ops);
   const take = ops.map((op, i) => {
     const a = along[i];
     return a ? Math.max(o.strokeMinMs, a[a.length - 1] / o.speed) : o.fillMs;
@@ -74,7 +99,9 @@ export function replayPlan(ops: readonly DoodleOp[], options: ReplayOptions = {}
     t += take[i] * k;
     end.push(t);
   }
-  return { ops, start, end, total: t, along, cut: [], mid: [] };
+  const plan: ReplayPlan = { ops, start, end, total: t };
+  inners.set(plan, { along, cut: [], mid: [] });
+  return plan;
 }
 
 /**
@@ -84,8 +111,11 @@ export function replayPlan(ops: readonly DoodleOp[], options: ReplayOptions = {}
  * scale it up from there.
  */
 export interface ReplayFrame {
+  /** How many steps, from the first, show whole. */
   done: number;
+  /** The stroke being drawn, if one is: the step and its path so far. */
   stroke?: { op: StrokeOp; d: string };
+  /** The fill growing in, if one is: the step, how far it has grown (0 to 1) and its middle in px. */
   fill?: { op: FillOp; f: number; x: number; y: number };
 }
 
@@ -107,11 +137,13 @@ export function replayAt(plan: ReplayPlan, t: number): ReplayFrame {
   const f = plan.end[i] > plan.start[i] ? (t - plan.start[i]) / (plan.end[i] - plan.start[i]) : 1;
   const op = plan.ops[i];
   if (op.k === 'fill') {
-    const mid = (plan.mid[i] ??= middleOf(op.loops));
+    const inner = innerOf(plan);
+    const mid = (inner.mid[i] ??= middleOf(op.loops));
     return { done: i, fill: { op, f, ...mid } };
   }
-  const along = plan.along[i]!;
-  return { done: i, stroke: { op, d: strokeSoFar(plan, i, f * along[along.length - 1]) } };
+  const inner = innerOf(plan);
+  const along = inner.along[i]!;
+  return { done: i, stroke: { op, d: strokeSoFar(plan.ops, inner, i, f * along[along.length - 1]) } };
 }
 
 function middleOf(loops: readonly (readonly number[])[]): { x: number; y: number } {
@@ -135,10 +167,10 @@ function middleOf(loops: readonly (readonly number[])[]): { x: number; y: number
  * makes for its points up to there and a last point where it stops, from the
  * whole stroke's path cut at a curve's end and one curve more.
  */
-function strokeSoFar(plan: ReplayPlan, i: number, dist: number): string {
-  const op = plan.ops[i] as StrokeOp;
+function strokeSoFar(ops: readonly DoodleOp[], inner: Inner, i: number, dist: number): string {
+  const op = ops[i] as StrokeOp;
   const p = op.pts;
-  const along = plan.along[i]!;
+  const along = inner.along[i]!;
   const n = along.length;
   if (n <= 1) return strokePath(p);
   // The last point reached, and how far on towards the next.
@@ -157,7 +189,7 @@ function strokeSoFar(plan: ReplayPlan, i: number, dist: number): string {
   const ey = p[2 * j + 1] + (p[2 * j + 3] - p[2 * j + 1]) * f;
   const end = `L${tenth(ex)} ${tenth(ey)}`;
   if (j === 0) return `M${tenth(p[0])} ${tenth(p[1])}L${tenth((p[0] + ex) / 2)} ${tenth((p[1] + ey) / 2)}${end}`;
-  const cut = (plan.cut[i] ??= cutsOf(p));
+  const cut = (inner.cut[i] ??= cutsOf(p));
   const x = p[2 * j];
   const y = p[2 * j + 1];
   return `${cut.d.slice(0, cut.ends[j - 1])}Q${tenth(x)} ${tenth(y)} ${tenth((x + ex) / 2)} ${tenth((y + ey) / 2)}${end}`;
@@ -179,8 +211,11 @@ function cutsOf(p: readonly number[]): { d: string; ends: number[] } {
 
 /** A replay running: from `from` ms into it, since `at` (a clock time in ms), at `speed` times (1 when unset). */
 export interface ReplayRun {
+  /** Where in the replay it started from, in ms. */
   from: number;
+  /** The clock time it started at, in ms (from `Date.now()` or `performance.now()`, say). */
   at: number;
+  /** How many times normal speed it plays at. Default 1. */
   speed?: number;
 }
 

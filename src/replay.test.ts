@@ -26,6 +26,12 @@ describe('replay', () => {
     expect(replayAt(plan, Number.NaN)).toEqual({ done: 0 });
   });
 
+  it('plays a plan copied or put together by hand the same way', () => {
+    const plan = replayPlan([pen([0, 0, 40, 10, 80, 0, 120, 30]), fill]);
+    const copy = { ...plan };
+    for (const t of [0, 20, 60, 120, plan.start[1] + 10]) expect(replayAt(copy, t)).toEqual(replayAt(plan, t));
+  });
+
   it('gives a dot time to show', () => {
     const plan = replayPlan([pen([5, 5])]);
     expect(plan.total).toBe(strokeMinMs);

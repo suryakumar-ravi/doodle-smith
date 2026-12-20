@@ -1,0 +1,50 @@
+{
+  "name": "doodle-smith",
+  "version": "0.1.0",
+  "description": "A drawing engine in plain TypeScript: strokes, eraser, flood fill traced to vector outlines, undo and redo, a compact text format and timed replay. Steps in, SVG paths out, no dependencies.",
+  "keywords": [
+    "drawing",
+    "doodle",
+    "sketch",
+    "flood-fill",
+    "vector",
+    "svg",
+    "paint",
+    "undo",
+    "replay",
+    "react-native"
+  ],
+  "license": "MIT",
+  "author": "Surya",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "FORMAT.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

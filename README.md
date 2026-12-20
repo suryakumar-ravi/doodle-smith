@@ -1,5 +1,9 @@
 # doodle-smith
 
+[![npm](https://img.shields.io/npm/v/doodle-smith.svg)](https://www.npmjs.com/package/doodle-smith) [![CI](https://github.com/suryakumar-ravi/doodle-smith/actions/workflows/ci.yml/badge.svg)](https://github.com/suryakumar-ravi/doodle-smith/actions/workflows/ci.yml)
+
+On npm: **[doodle-smith](https://www.npmjs.com/package/doodle-smith)**
+
 **The engine behind a drawing pad, in plain TypeScript, for React Native and the web.** Freehand pen and eraser strokes, a paint-bucket flood fill that comes out as vector outlines, undo and redo, a compact text format to save or send drawings, stroke-by-stroke replay, and SVG output. No dependencies; runs on Hermes, in browsers, Node and workers.
 
 ## What it solves
